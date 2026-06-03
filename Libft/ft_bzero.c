@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_bzero.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: v <v@student.42.fr>                        +#+  +:+       +#+        */
+/*   By: vde-alme <vde-alme@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/29 14:11:06 by vde-alme          #+#    #+#             */
-/*   Updated: 2026/06/02 22:31:23 by v                ###   ########.fr       */
+/*   Updated: 2026/06/03 14:43:11 by vde-alme         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,8 +16,6 @@ void    ft_bzero(void *s, size_t n)
 {
 	unsigned char *ptr;
 
-	//if (!s || n == 0)
-    //    return ;
 	ptr = (unsigned char *)s;
 	while (n--)
 		*ptr++ = '\0';
