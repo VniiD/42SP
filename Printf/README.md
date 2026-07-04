@@ -166,7 +166,7 @@ Essa ordem garante compatibilidade com o comportamento da `printf` original nos 
 ## Recursos
 
 ### Documentação e arquitetura
-- [Link de acesso](https://vniid.github.io/Printf/ft_printf_documentation.html)
+- [Link de acesso - ft_printf_documentation.html ](https://vniid.github.io/Printf/ft_printf_documentation.html) — Arquitetura de software
 
 ### Documentação oficial
 - [man 3 printf](https://man7.org/linux/man-pages/man3/printf.3.html) — especificação completa do formato
