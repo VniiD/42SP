@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ft_printf — Documentação Técnica</title>
+<style>
+:root{
+  --bg:#0f141b;
+  --bg-2:#131a22;
+  --panel:#171f29;
+  --panel-2:#1c2530;
+  --line:rgba(230,220,200,0.10);
+  --line-strong:rgba(230,220,200,0.18);
+  --paper:#efe7d3;
+  --paper-2:#e6dcc3;
+  --paper-line:rgba(43,32,20,0.16);
+  --ink:#2b2013;
+  --ink-soft:#5b4c36;
+  --amber:#f0a04b;
+  --amber-soft:#c9853f;
+  --amber-dim:rgba(240,160,75,0.14);
+  --text:#dfe3e8;
+  --text-dim:#8b93a1;
+  --green:#8fd19e;
+  --red:#e2735a;
+  --blue:#7fb0d6;
+  --font-display:'Consolas','SFMono-Regular','Cascadia Mono','Liberation Mono','Menlo',monospace;
+  --font-body:Georgia,'Iowan Old Style','Palatino Linotype','Book Antiqua',serif;
+  --font-mono:'Consolas','SFMono-Regular','Cascadia Mono','Liberation Mono','Menlo',monospace;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  font-size:17px;
+  line-height:1.65;
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+}
+h1,h2,h3,h4{
+  font-family:var(--font-display);
+  color:#fff;
+  letter-spacing:-0.01em;
+  font-weight:600;
+  margin:0 0 0.6em;
+}
+h2{font-size:1.5rem; padding-bottom:0.5em; border-bottom:1px solid var(--line-strong); margin-bottom:1.2em;}
+h3{font-size:1.05rem; color:var(--amber); text-transform:uppercase; letter-spacing:0.06em; font-size:0.85rem; margin-top:2em;}
+p{color:var(--text); margin:0 0 1em;}
+code, .mono{font-family:var(--font-mono); font-size:0.88em;}
+code{
+  background:var(--panel-2);
+  color:var(--amber);
+  padding:0.12em 0.4em;
+  border-radius:4px;
+  border:1px solid var(--line);
+}
+a{color:var(--amber); text-decoration:none;}
+a:hover{text-decoration:underline;}
+:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+
+/* ---------- layout ---------- */
+.shell{max-width:1400px; margin:0 auto;}
+.topnav{
+  position:sticky;
+  top:0;
+  z-index:50;
+  display:flex;
+  align-items:center;
+  gap:1.6rem;
+  padding:0.9rem clamp(1.2rem,4vw,3rem);
+  background:rgba(15,20,27,0.92);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  overflow-x:auto;
+  white-space:nowrap;
+}
+.topnav .brand{
+  font-family:var(--font-display);
+  font-weight:700;
+  color:#fff;
+  font-size:0.95rem;
+  flex-shrink:0;
+}
+.topnav .brand span{color:var(--amber);}
+.topnav ul{list-style:none; margin:0; padding:0; display:flex; gap:0.3rem; flex-shrink:0;}
+.topnav li a{
+  display:block;
+  font-family:var(--font-mono);
+  font-size:0.8rem;
+  color:var(--text-dim);
+  padding:0.4rem 0.7rem;
+  border-radius:6px;
+  border:1px solid transparent;
+  transition:color .15s, border-color .15s, background .15s;
+}
+.topnav li a:hover{color:var(--amber); text-decoration:none; background:var(--amber-dim); border-color:var(--amber-soft);}
+
+main{padding:0 0 6rem;}
+.section{padding:3.4rem clamp(1.4rem,4vw,4rem) 0; max-width:980px; margin:0 auto;}
+.lede{font-size:1.12rem; color:var(--text);}
+
+/* ---------- hero ---------- */
+.hero{
+  padding:4.5rem clamp(1.4rem,4vw,4rem) 3.5rem;
+  border-bottom:1px solid var(--line);
+  background:
+    radial-gradient(ellipse at 20% -10%, rgba(240,160,75,0.10), transparent 55%),
+    var(--bg);
+  position:relative;
+  max-width:980px;
+  margin:0 auto;
+}
+.hero .eyebrow{
+  font-family:var(--font-mono);
+  color:var(--amber);
+  font-size:0.78rem;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  margin-bottom:1rem;
+}
+.hero h1{
+  font-size:clamp(2.2rem,5vw,3.4rem);
+  line-height:1.05;
+  margin-bottom:1rem;
+}
+.hero h1 .dim{color:var(--text-dim); font-weight:500;}
+.hero p.desc{max-width:640px; font-size:1.08rem; color:var(--text-dim);}
+
+.terminal{
+  margin-top:2.4rem;
+  background:#0a0d12;
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:0 30px 60px -30px rgba(0,0,0,0.6);
+  max-width:720px;
+}
+.terminal .bar{
+  display:flex; align-items:center; gap:0.4rem;
+  padding:0.6rem 0.9rem;
+  background:#0d1117;
+  border-bottom:1px solid var(--line);
+}
+.terminal .dot{width:9px; height:9px; border-radius:50%; background:#3a4048;}
+.terminal .bar .title{margin-left:0.6rem; font-family:var(--font-mono); font-size:0.72rem; color:var(--text-dim);}
+.terminal .body{padding:1.2rem 1.3rem; font-family:var(--font-mono); font-size:0.86rem; min-height:130px;}
+.terminal .prompt{color:var(--green);}
+.terminal .call{color:var(--text);}
+.terminal .call .str{color:#e0c46c;}
+.terminal .call .spec{color:var(--amber); font-weight:600;}
+.terminal .out{color:#c9cfd7; white-space:pre-wrap;}
+.terminal .cursor{display:inline-block; width:7px; height:1.05em; background:var(--amber); vertical-align:text-bottom; animation:blink 1s steps(1) infinite;}
+@keyframes blink{50%{opacity:0;}}
+
+.stat-row{display:flex; flex-wrap:wrap; gap:0.8rem; margin-top:2.2rem;}
+.stat{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:0.7rem 1rem;
+  min-width:120px;
+}
+.stat .n{font-family:var(--font-display); color:var(--amber); font-size:1.3rem; display:block;}
+.stat .l{font-family:var(--font-mono); font-size:0.68rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.08em;}
+
+/* ---------- cards / tables ---------- */
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:1.4rem 1.6rem;
+  margin-bottom:1.4rem;
+}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;}
+@media (max-width:760px){.grid2{grid-template-columns:1fr;}}
+
+table{width:100%; border-collapse:collapse; font-size:0.92rem; margin:1rem 0 1.6rem;}
+th,td{text-align:left; padding:0.55rem 0.7rem; border-bottom:1px solid var(--line); vertical-align:top;}
+th{font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-dim); font-weight:600;}
+td code{font-size:0.82em;}
+tr:last-child td{border-bottom:none;}
+td.center{text-align:center;}
+
+.tag{
+  display:inline-block;
+  font-family:var(--font-mono);
+  font-size:0.66rem;
+  padding:0.14em 0.5em;
+  border-radius:20px;
+  border:1px solid currentColor;
+  text-transform:uppercase;
+  letter-spacing:0.05em;
+}
+.tag.mand{color:var(--blue);}
+.tag.bonus{color:var(--amber);}
+.tag.static{color:var(--text-dim);}
+
+/* ---------- manual/paper card for function docs ---------- */
+.fn{
+  background:var(--paper);
+  color:var(--ink);
+  border-radius:10px;
+  padding:1.5rem 1.7rem;
+  margin-bottom:1.3rem;
+  box-shadow:0 18px 38px -22px rgba(0,0,0,0.5);
+}
+.fn .fn-head{
+  display:flex; justify-content:space-between; align-items:baseline; gap:1rem; flex-wrap:wrap;
+  border-bottom:1px dashed var(--paper-line);
+  padding-bottom:0.6rem; margin-bottom:0.8rem;
+}
+.fn .fn-sig{font-family:var(--font-mono); font-size:0.98rem; font-weight:600; color:var(--ink);}
+.fn .fn-file{font-family:var(--font-mono); font-size:0.72rem; color:var(--ink-soft);}
+.fn p{color:var(--ink); margin-bottom:0.6em;}
+.fn .fn-meta{font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-soft); margin-top:0.6rem;}
+.fn .fn-meta b{color:var(--ink);}
+.fn .note{
+  margin-top:0.8rem;
+  padding:0.6rem 0.8rem;
+  background:rgba(224,115,90,0.14);
+  border-left:3px solid var(--red);
+  font-size:0.86rem;
+  color:var(--ink);
+  border-radius:0 6px 6px 0;
+}
+.fn code{background:rgba(43,32,20,0.08); color:#8a4a10; border:1px solid var(--paper-line);}
+
+/* ---------- diagram wrap ---------- */
+.diagram{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:1.4rem;
+  margin:1.6rem 0 2rem;
+  overflow-x:auto;
+}
+.diagram svg{display:block; margin:0 auto; min-width:560px;}
+.diagram .cap{font-family:var(--font-mono); font-size:0.72rem; color:var(--text-dim); margin-top:0.8rem; text-align:center;}
+
+.callout{
+  border-left:3px solid var(--amber);
+  background:var(--amber-dim);
+  padding:0.9rem 1.1rem;
+  border-radius:0 8px 8px 0;
+  margin:1.3rem 0;
+  font-size:0.95rem;
+}
+.callout.warn{border-color:var(--red); background:rgba(226,115,90,0.10);}
+.callout b{color:#fff;}
+
+pre{
+  background:#0a0d12;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:1rem 1.2rem;
+  overflow-x:auto;
+  font-family:var(--font-mono);
+  font-size:0.84rem;
+  line-height:1.6;
+  color:#d6dae0;
+}
+pre .c-kw{color:var(--blue);}
+pre .c-str{color:#e0c46c;}
+pre .c-com{color:var(--text-dim); font-style:italic;}
+pre .c-fn{color:var(--amber);}
+
+footer{
+  padding:3rem clamp(1.4rem,4vw,4rem);
+  border-top:1px solid var(--line);
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  color:var(--text-dim);
+  max-width:980px;
+}
+
+/* svg helper text */
+.svg-box{fill:var(--panel-2); stroke:var(--line-strong); stroke-width:1;}
+.svg-box.hi{fill:var(--amber-dim); stroke:var(--amber-soft);}
+.svg-box.decision{fill:#20293a; stroke:var(--blue);}
+.svg-label{font-family:'JetBrains Mono',monospace; font-size:12px; fill:var(--text);}
+.svg-label.dim{fill:var(--text-dim); font-size:10px;}
+.svg-arrow{stroke:var(--text-dim); stroke-width:1.4; fill:none; marker-end:url(#arrow);}
+.svg-arrow.amber{stroke:var(--amber-soft); marker-end:url(#arrow-amber);}
+</style>
+</head>
+<body>
+
+<div class="shell">
+<nav class="topnav">
+  <div class="brand">ft_<span>printf</span>()</div>
+  <ul>
+    <li><a href="#overview">Visão geral</a></li>
+    <li><a href="#architecture">Arquitetura</a></li>
+    <li><a href="#build">Build</a></li>
+    <li><a href="#flow-mandatory">Fluxo</a></li>
+    <li><a href="#specifiers">Conversões</a></li>
+    <li><a href="#functions-mandatory">Funções</a></li>
+    <li><a href="#limitations">Limitações</a></li>
+    <li><a href="#usage">Uso</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<header class="hero">
+  <div class="eyebrow">Documentação técnica · C · 42 School</div>
+  <h1>ft_printf<span class="dim">()</span></h1>
+  <p class="desc">Reimplementação recursiva de uma parte do <code>printf</code> da libc — com parsing manual de flags, largura e precisão, formatação de inteiros/hexadecimais/ponteiros, e uma versão bônus completa em cima da mesma arquitetura.</p>
+
+  <div class="terminal">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">a.out</span></div>
+    <div class="body">
+      <div class="call"><span class="prompt">&gt;</span> ft_printf(<span class="str">"Hex: %#06x | Ptr: %-10p| Str: %.3s\n"</span>, 255, &amp;var, "banana");</div>
+      <div class="out" id="typedOut"></div>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><span class="n">10</span><span class="l">arquivos fonte</span></div>
+    <div class="stat"><span class="n">2</span><span class="l">variantes (mand. / bônus)</span></div>
+    <div class="stat"><span class="n">9</span><span class="l">conversões suportadas</span></div>
+    <div class="stat"><span class="n">6</span><span class="l">flags (bônus)</span></div>
+    <div class="stat"><span class="n">libftprintf.a</span><span class="l">artefato final</span></div>
+  </div>
+</header>
+
+<section class="section" id="overview">
+  <h2>01 · Visão geral</h2>
+  <p class="lede">O projeto implementa <code>ft_printf</code> como uma biblioteca estática (<code>libftprintf.a</code>), reproduzindo o comportamento essencial da função <code>printf</code> da libc para um subconjunto de conversões.</p>
+  <p>Existem <b>duas implementações paralelas</b> que compilam para o mesmo nome de arquivo, mas nunca coexistem no mesmo <code>.a</code>:</p>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Versão obrigatória</h3>
+      <p>Suporta as conversões <code>%c %s %p %d %i %u %x %X %%</code>, sem flags, largura ou precisão. O parsing é direto: encontra <code>%</code>, lê o próximo caractere, despacha.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Versão bônus</h3>
+      <p>Mesmas conversões, mas com suporte completo a <b>flags</b> (<code>- 0 # espaço +</code>), <b>largura</b> e <b>precisão</b> (<code>.N</code>), via uma <code>struct t_flags</code> preenchida antes do despacho.</p>
+    </div>
+  </div>
+  <p>Toda a família de funções segue o mesmo contrato de retorno da libc: cada função devolve o número de <b>bytes efetivamente escritos</b>, e <code>ft_printf</code> soma esses valores para retornar o total — igual ao <code>printf</code> real.</p>
+</section>
+
+<section class="section" id="architecture">
+  <h2>02 · Arquitetura de arquivos</h2>
+  <p>Os dois mundos (obrigatório e bônus) são isolados por cabeçalhos próprios (<code>ft_printf.h</code> / <code>ft_printf_bonus.h</code>) e nunca se incluem mutuamente.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 980 420" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#8b93a1"/>
+        </marker>
+        <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#c9853f"/>
+        </marker>
+      </defs>
+
+      <!-- column labels -->
+      <text x="230" y="30" text-anchor="middle" class="svg-label" fill="#7fb0d6" font-size="13" font-weight="600">MANDATORY</text>
+      <text x="730" y="30" text-anchor="middle" class="svg-label" fill="#f0a04b" font-size="13" font-weight="600">BONUS</text>
+
+      <!-- mandatory column -->
+      <rect x="110" y="50" width="240" height="42" rx="6" class="svg-box"/>
+      <text x="230" y="75" text-anchor="middle" class="svg-label">ft_printf.h</text>
+
+      <rect x="110" y="130" width="240" height="42" rx="6" class="svg-box hi"/>
+      <text x="230" y="155" text-anchor="middle" class="svg-label">ft_printf.c</text>
+
+      <rect x="20" y="230" width="200" height="42" rx="6" class="svg-box"/>
+      <text x="120" y="255" text-anchor="middle" class="svg-label">ft_print_utils.c</text>
+
+      <rect x="240" y="230" width="200" height="42" rx="6" class="svg-box"/>
+      <text x="340" y="255" text-anchor="middle" class="svg-label">ft_print_hex.c</text>
+
+      <rect x="130" y="330" width="200" height="42" rx="6" class="svg-box decision"/>
+      <text x="230" y="355" text-anchor="middle" class="svg-label">libftprintf.a</text>
+      <text x="230" y="330" text-anchor="middle" class="svg-label dim">(ar rcs)</text>
+
+      <path class="svg-arrow" d="M230,92 L230,130"/>
+      <path class="svg-arrow" d="M210,172 C190,190 150,205 130,230"/>
+      <path class="svg-arrow" d="M250,172 C280,190 320,205 335,230"/>
+      <path class="svg-arrow" d="M120,272 C140,295 170,310 200,330"/>
+      <path class="svg-arrow" d="M340,272 C320,295 290,310 260,330"/>
+
+      <!-- bonus column -->
+      <rect x="610" y="50" width="260" height="42" rx="6" class="svg-box"/>
+      <text x="740" y="75" text-anchor="middle" class="svg-label">ft_printf_bonus.h</text>
+
+      <rect x="610" y="130" width="260" height="42" rx="6" class="svg-box hi"/>
+      <text x="740" y="155" text-anchor="middle" class="svg-label">ft_printf_bonus.c</text>
+
+      <rect x="500" y="230" width="180" height="42" rx="6" class="svg-box"/>
+      <text x="590" y="250" text-anchor="middle" class="svg-label" font-size="11">ft_print_utils_bonus.c</text>
+
+      <rect x="695" y="230" width="170" height="42" rx="6" class="svg-box"/>
+      <text x="780" y="250" text-anchor="middle" class="svg-label" font-size="11">ft_print_hex_bonus.c</text>
+
+      <rect x="875" y="230" width="90" height="42" rx="6" class="svg-box"/>
+      <text x="920" y="245" text-anchor="middle" class="svg-label" font-size="10.5">ft_print_nbr</text>
+      <text x="920" y="259" text-anchor="middle" class="svg-label" font-size="10.5">_bonus.c</text>
+
+      <rect x="660" y="330" width="200" height="42" rx="6" class="svg-box decision"/>
+      <text x="760" y="355" text-anchor="middle" class="svg-label">libftprintf.a</text>
+      <text x="760" y="330" text-anchor="middle" class="svg-label dim">(marcador .bonus)</text>
+
+      <path class="svg-arrow amber" d="M740,92 L740,130"/>
+      <path class="svg-arrow amber" d="M700,172 C650,195 610,210 590,230"/>
+      <path class="svg-arrow amber" d="M760,172 L780,230"/>
+      <path class="svg-arrow amber" d="M800,172 C850,195 900,210 915,230"/>
+      <path class="svg-arrow amber" d="M600,272 C650,300 700,315 730,330"/>
+      <path class="svg-arrow amber" d="M780,272 C775,295 770,310 765,330"/>
+      <path class="svg-arrow amber" d="M915,272 C880,300 830,318 795,335"/>
+    </svg>
+    <div class="cap">As duas variantes nunca se misturam: gerar o alvo <code>bonus</code> reconstrói <code>libftprintf.a</code> do zero.</div>
+  </div>
+</section>
+
+<section class="section" id="build">
+  <h2>03 · Sistema de build</h2>
+  <p>O <code>Makefile</code> compila cada variante separadamente e usa um arquivo sentinela <code>.bonus</code> para saber qual conjunto de objetos está atualmente arquivado, evitando misturar símbolos das duas versões.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="20" width="140" height="42" rx="6" class="svg-box hi"/>
+      <text x="90" y="45" text-anchor="middle" class="svg-label">make / all</text>
+
+      <rect x="220" y="20" width="160" height="42" rx="6" class="svg-box"/>
+      <text x="300" y="38" text-anchor="middle" class="svg-label" font-size="11">compila SRCS → OBJS</text>
+      <text x="300" y="52" text-anchor="middle" class="svg-label dim">%.o: %.c</text>
+
+      <rect x="440" y="20" width="150" height="42" rx="6" class="svg-box"/>
+      <text x="515" y="38" text-anchor="middle" class="svg-label" font-size="11">rm .bonus</text>
+      <text x="515" y="52" text-anchor="middle" class="svg-label dim">ar rcs libftprintf.a</text>
+
+      <path class="svg-arrow" d="M160,41 L220,41"/>
+      <path class="svg-arrow" d="M380,41 L440,41"/>
+
+      <rect x="20" y="110" width="140" height="42" rx="6" class="svg-box hi"/>
+      <text x="90" y="135" text-anchor="middle" class="svg-label">make bonus</text>
+
+      <rect x="220" y="110" width="180" height="42" rx="6" class="svg-box"/>
+      <text x="310" y="128" text-anchor="middle" class="svg-label" font-size="11">compila BONUS_SRCS</text>
+      <text x="310" y="142" text-anchor="middle" class="svg-label dim">→ BONUS_OBJS</text>
+
+      <rect x="460" y="110" width="220" height="52" rx="6" class="svg-box decision"/>
+      <text x="570" y="128" text-anchor="middle" class="svg-label" font-size="11">rm libftprintf.a</text>
+      <text x="570" y="142" text-anchor="middle" class="svg-label dim">ar rcs libftprintf.a BONUS_OBJS</text>
+      <text x="570" y="155" text-anchor="middle" class="svg-label dim">touch .bonus</text>
+
+      <path class="svg-arrow" d="M160,131 L220,131"/>
+      <path class="svg-arrow" d="M400,131 L460,131"/>
+
+      <rect x="20" y="220" width="140" height="42" rx="6" class="svg-box"/>
+      <text x="90" y="245" text-anchor="middle" class="svg-label">make clean</text>
+      <rect x="220" y="220" width="140" height="42" rx="6" class="svg-box"/>
+      <text x="290" y="245" text-anchor="middle" class="svg-label" font-size="11">rm *.o + .bonus</text>
+      <path class="svg-arrow" d="M160,241 L220,241"/>
+
+      <rect x="420" y="220" width="140" height="42" rx="6" class="svg-box"/>
+      <text x="490" y="245" text-anchor="middle" class="svg-label">make fclean</text>
+      <rect x="620" y="220" width="180" height="42" rx="6" class="svg-box"/>
+      <text x="710" y="238" text-anchor="middle" class="svg-label" font-size="11">clean +</text>
+      <text x="710" y="252" text-anchor="middle" class="svg-label dim">rm libftprintf.a</text>
+      <path class="svg-arrow" d="M560,241 L620,241"/>
+    </svg>
+    <div class="cap"><code>make re</code> = <code>fclean</code> seguido de <code>all</code>.</div>
+  </div>
+  <table>
+    <tr><th>Alvo</th><th>Efeito</th></tr>
+    <tr><td><code>all</code></td><td>Compila os objetos obrigatórios e gera <code>libftprintf.a</code>.</td></tr>
+    <tr><td><code>bonus</code></td><td>Compila os objetos bônus, recria o <code>.a</code> só com eles e marca <code>.bonus</code>.</td></tr>
+    <tr><td><code>clean</code></td><td>Remove todos os <code>.o</code> (mand. + bônus) e o marcador <code>.bonus</code>.</td></tr>
+    <tr><td><code>fclean</code></td><td><code>clean</code> + remove <code>libftprintf.a</code>.</td></tr>
+    <tr><td><code>re</code></td><td><code>fclean</code> + <code>all</code>.</td></tr>
+  </table>
+</section>
+
+<section class="section" id="flow-mandatory">
+  <h2>04 · Fluxo de execução — obrigatório</h2>
+  <p>O laço principal de <code>ft_printf</code> percorre a string byte a byte. Um <code>%</code> só é tratado como início de conversão se houver um caractere seguinte.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg">
+      <rect x="380" y="10" width="140" height="40" rx="20" class="svg-box hi"/>
+      <text x="450" y="34" text-anchor="middle" class="svg-label">início / i = 0</text>
+      <path class="svg-arrow" d="M450,50 L450,80"/>
+
+      <rect x="360" y="80" width="180" height="42" rx="20" class="svg-box decision"/>
+      <text x="450" y="105" text-anchor="middle" class="svg-label" font-size="11">format[i] != '\0' ?</text>
+      <path class="svg-arrow" d="M450,122 L450,150"/>
+      <text x="470" y="140" class="svg-label dim">sim</text>
+
+      <rect x="330" y="150" width="240" height="46" rx="8" class="svg-box decision"/>
+      <text x="450" y="170" text-anchor="middle" class="svg-label" font-size="11">format[i]=='%' &amp;&amp;</text>
+      <text x="450" y="184" text-anchor="middle" class="svg-label" font-size="11">format[i+1] != '\0' ?</text>
+
+      <path class="svg-arrow" d="M330,173 L120,173 L120,230"/>
+      <text x="200" y="165" class="svg-label dim">não</text>
+      <rect x="30" y="230" width="180" height="42" rx="6" class="svg-box"/>
+      <text x="120" y="255" text-anchor="middle" class="svg-label" font-size="11">escreve format[i]</text>
+
+      <path class="svg-arrow" d="M570,173 L780,173 L780,230"/>
+      <text x="650" y="165" class="svg-label dim">sim</text>
+      <rect x="670" y="230" width="220" height="42" rx="6" class="svg-box hi"/>
+      <text x="780" y="255" text-anchor="middle" class="svg-label" font-size="11">ft_formats(args, format[i+1])</text>
+
+      <path class="svg-arrow" d="M120,272 C120,300 400,320 420,330"/>
+      <path class="svg-arrow" d="M780,272 C780,300 500,320 460,330"/>
+
+      <rect x="380" y="330" width="140" height="40" rx="6" class="svg-box"/>
+      <text x="450" y="354" text-anchor="middle" class="svg-label" font-size="11">i++ (dispatch: mais um)</text>
+      <path class="svg-arrow" d="M450,330 C300,300 300,140 380,101" />
+    </svg>
+    <div class="cap">Um <code>%</code> isolado no fim da string (sem caractere depois) não cai em nenhum dos dois ramos: é silenciosamente descartado.</div>
+  </div>
+  <div class="callout warn"><b>Caso-limite:</b> <code>ft_printf("abc%")</code> não imprime o <code>%</code> final — comportamento diferente do <code>printf</code> real da libc, que imprimiria o <code>%</code> literal.</div>
+</section>
+
+<section class="section" id="flow-bonus">
+  <h2>05 · Fluxo de execução — bônus</h2>
+  <p>A versão bônus insere duas etapas de parsing (flags, depois largura/precisão) entre encontrar o <code>%</code> e despachar a conversão.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 960 260" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="90" width="130" height="42" rx="6" class="svg-box hi"/>
+      <text x="75" y="115" text-anchor="middle" class="svg-label" font-size="11">encontra '%'</text>
+
+      <rect x="180" y="90" width="150" height="42" rx="6" class="svg-box"/>
+      <text x="255" y="108" text-anchor="middle" class="svg-label" font-size="11">ft_init_flags()</text>
+      <text x="255" y="122" text-anchor="middle" class="svg-label dim">zera t_flags</text>
+
+      <rect x="370" y="90" width="170" height="42" rx="6" class="svg-box"/>
+      <text x="455" y="108" text-anchor="middle" class="svg-label" font-size="11">parse_flags()</text>
+      <text x="455" y="122" text-anchor="middle" class="svg-label dim">- 0 # espaço +</text>
+
+      <rect x="580" y="90" width="190" height="42" rx="6" class="svg-box"/>
+      <text x="675" y="108" text-anchor="middle" class="svg-label" font-size="11">parse_width_prec()</text>
+      <text x="675" y="122" text-anchor="middle" class="svg-label dim">dígitos [.dígitos]</text>
+
+      <rect x="810" y="90" width="140" height="42" rx="6" class="svg-box decision"/>
+      <text x="880" y="108" text-anchor="middle" class="svg-label" font-size="11">ft_formats_bonus()</text>
+      <text x="880" y="122" text-anchor="middle" class="svg-label dim">despacha por char</text>
+
+      <path class="svg-arrow amber" d="M140,111 L180,111"/>
+      <path class="svg-arrow amber" d="M330,111 L370,111"/>
+      <path class="svg-arrow amber" d="M540,111 L580,111"/>
+      <path class="svg-arrow amber" d="M770,111 L810,111"/>
+
+      <text x="75" y="60" text-anchor="middle" class="svg-label dim">"%-08.3x"</text>
+      <text x="255" y="60" text-anchor="middle" class="svg-label dim">flags = {0,0,0,0,0,0,0,0}</text>
+      <text x="455" y="60" text-anchor="middle" class="svg-label dim">minus=1, zero=1</text>
+      <text x="675" y="60" text-anchor="middle" class="svg-label dim">width=8, dot=1, prec=3</text>
+      <text x="880" y="60" text-anchor="middle" class="svg-label dim">'x' → ft_print_hex_bonus</text>
+    </svg>
+    <div class="cap">A ordem <b>flags → largura → .precisão → conversão</b> segue a gramática clássica de <code>printf</code>.</div>
+  </div>
+  <div class="callout warn"><b>Diferença de comportamento:</b> um caractere de conversão desconhecido faz <code>ft_formats_bonus</code> retornar <code>0</code> silenciosamente (nada é impresso), enquanto a versão obrigatória imprime o caractere literalmente nesse caso.</div>
+</section>
+
+<section class="section" id="grammar">
+  <h2>06 · Gramática do especificador (bônus)</h2>
+  <div class="diagram">
+    <svg viewBox="0 0 860 120" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="30" width="40" height="42" rx="6" class="svg-box hi"/>
+      <text x="30" y="56" text-anchor="middle" class="svg-label">%</text>
+      <rect x="70" y="30" width="150" height="42" rx="6" class="svg-box"/>
+      <text x="145" y="50" text-anchor="middle" class="svg-label" font-size="11">flags*</text>
+      <text x="145" y="64" text-anchor="middle" class="svg-label dim">- 0 # (space) +</text>
+      <rect x="240" y="30" width="120" height="42" rx="6" class="svg-box"/>
+      <text x="300" y="50" text-anchor="middle" class="svg-label" font-size="11">width?</text>
+      <text x="300" y="64" text-anchor="middle" class="svg-label dim">dígitos</text>
+      <rect x="380" y="30" width="150" height="42" rx="6" class="svg-box"/>
+      <text x="455" y="50" text-anchor="middle" class="svg-label" font-size="11">.precision?</text>
+      <text x="455" y="64" text-anchor="middle" class="svg-label dim">"." + dígitos</text>
+      <rect x="550" y="30" width="180" height="42" rx="6" class="svg-box decision"/>
+      <text x="640" y="50" text-anchor="middle" class="svg-label" font-size="11">conversão</text>
+      <text x="640" y="64" text-anchor="middle" class="svg-label dim">c s p d i u x X %</text>
+
+      <path class="svg-arrow" d="M50,51 L70,51"/>
+      <path class="svg-arrow" d="M220,51 L240,51"/>
+      <path class="svg-arrow" d="M360,51 L380,51"/>
+      <path class="svg-arrow" d="M530,51 L550,51"/>
+    </svg>
+    <div class="cap">* = zero ou mais; ? = opcional. Não há suporte a modificadores de tamanho (<code>l</code>, <code>ll</code>, <code>h</code>, <code>z</code>) nem a <code>*</code> como largura/precisão dinâmica.</div>
+  </div>
+</section>
+
+<section class="section" id="specifiers">
+  <h2>07 · Conversões suportadas</h2>
+  <table>
+    <tr><th>%</th><th>Tipo do argumento</th><th>Obrigatório</th><th>Bônus</th><th>Função chamada</th></tr>
+    <tr><td><code>c</code></td><td><code>int</code> (char)</td><td class="center">✅</td><td class="center">✅</td><td><code>ft_print_char</code> / <code>ft_print_char_bonus</code></td></tr>
+    <tr><td><code>s</code></td><td><code>char *</code></td><td class="center">✅</td><td class="center">✅</td><td><code>ft_print_str</code> / <code>ft_print_str_bonus</code></td></tr>
+    <tr><td><code>p</code></td><td><code>unsigned long long</code></td><td class="center">✅</td><td class="center">✅</td><td><code>ft_print_ptr</code> / <code>ft_print_ptr_bonus</code></td></tr>
+    <tr><td><code>d</code> / <code>i</code></td><td><code>int</code></td><td class="center">✅</td><td class="center">✅</td><td><code>ft_print_nbr</code> / <code>ft_print_nbr_bonus</code></td></tr>
+    <tr><td><code>u</code></td><td><code>unsigned int</code></td><td class="center">✅</td><td class="center">✅</td><td><code>ft_print_unsigned</code> / <code>ft_print_nbr_bonus</code></td></tr>
+    <tr><td><code>x</code> / <code>X</code></td><td><code>unsigned int</code></td><td class="center">✅</td><td class="center">✅</td><td><code>ft_print_hex</code> / <code>ft_print_hex_bonus</code></td></tr>
+    <tr><td><code>%</code></td><td>—</td><td class="center">✅</td><td class="center">✅</td><td><code>ft_print_percent</code> / literal <code>write</code></td></tr>
+  </table>
+</section>
+
+<section class="section" id="flags">
+  <h2>08 · Flags (somente bônus)</h2>
+  <table>
+    <tr><th>Flag</th><th>Campo em <code>t_flags</code></th><th>Efeito</th></tr>
+    <tr><td><code>-</code></td><td><code>minus</code></td><td>Alinha à esquerda; preenchimento com espaços à direita.</td></tr>
+    <tr><td><code>0</code></td><td><code>zero</code></td><td>Preenche com zeros à esquerda — ignorado se houver precisão explícita ou flag <code>-</code>.</td></tr>
+    <tr><td><code>#</code></td><td><code>hash</code></td><td>Prefixa <code>0x</code>/<code>0X</code> em <code>%x</code>/<code>%X</code> quando o valor é diferente de zero.</td></tr>
+    <tr><td>(espaço)</td><td><code>space</code></td><td>Antepõe um espaço a números positivos.</td></tr>
+    <tr><td><code>+</code></td><td><code>plus</code></td><td>Antepõe <code>+</code> a números positivos (tem prioridade sobre o espaço).</td></tr>
+    <tr><td><code>.N</code></td><td><code>dot</code> / <code>precision</code></td><td>Nº mínimo de dígitos (numéricos) ou máximo de caracteres (<code>%s</code>).</td></tr>
+  </table>
+</section>
+
+<section class="section" id="padding-order">
+  <h2>09 · Ordem de montagem do output numérico</h2>
+  <p>As funções <code>ft_print_nbr_bonus</code> e <code>ft_print_hex_bonus</code> montam a saída sempre nesta ordem, o que é o que garante que <code>%08.3x</code>, <code>%#010x</code> etc. fiquem corretos:</p>
+  <div class="diagram">
+    <svg viewBox="0 0 940 160" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="40" width="150" height="60" rx="6" class="svg-box"/>
+      <text x="85" y="65" text-anchor="middle" class="svg-label" font-size="11">espaços</text>
+      <text x="85" y="80" text-anchor="middle" class="svg-label dim">se !minus</text>
+      <text x="85" y="93" text-anchor="middle" class="svg-label dim">e sobrar largura</text>
+
+      <rect x="180" y="40" width="150" height="60" rx="6" class="svg-box hi"/>
+      <text x="255" y="65" text-anchor="middle" class="svg-label" font-size="11">sinal / prefixo</text>
+      <text x="255" y="80" text-anchor="middle" class="svg-label dim">- + espaço</text>
+      <text x="255" y="93" text-anchor="middle" class="svg-label dim">0x / 0X (#)</text>
+
+      <rect x="350" y="40" width="150" height="60" rx="6" class="svg-box"/>
+      <text x="425" y="65" text-anchor="middle" class="svg-label" font-size="11">zeros</text>
+      <text x="425" y="80" text-anchor="middle" class="svg-label dim">precisão .N</text>
+      <text x="425" y="93" text-anchor="middle" class="svg-label dim">ou flag 0</text>
+
+      <rect x="520" y="40" width="150" height="60" rx="6" class="svg-box decision"/>
+      <text x="595" y="65" text-anchor="middle" class="svg-label" font-size="11">dígitos</text>
+      <text x="595" y="80" text-anchor="middle" class="svg-label dim">recursão</text>
+      <text x="595" y="93" text-anchor="middle" class="svg-label dim">(msb primeiro)</text>
+
+      <rect x="690" y="40" width="150" height="60" rx="6" class="svg-box"/>
+      <text x="765" y="65" text-anchor="middle" class="svg-label" font-size="11">espaços</text>
+      <text x="765" y="80" text-anchor="middle" class="svg-label dim">se minus</text>
+      <text x="765" y="93" text-anchor="middle" class="svg-label dim">(alinhamento à esq.)</text>
+
+      <path class="svg-arrow" d="M160,70 L180,70"/>
+      <path class="svg-arrow" d="M330,70 L350,70"/>
+      <path class="svg-arrow" d="M500,70 L520,70"/>
+      <path class="svg-arrow" d="M670,70 L690,70"/>
+    </svg>
+    <div class="cap">Exemplo: <code>%#010x</code> de 255 → <code>0x000000ff</code> (prefixo antes dos zeros de preenchimento).</div>
+  </div>
+</section>
+
+<section class="section" id="recursion">
+  <h2>10 · Impressão recursiva de dígitos</h2>
+  <p>Todas as conversões numéricas imprimem dígitos com a mesma técnica: a chamada recursiva acontece <b>antes</b> de imprimir o dígito atual, então a pilha desce até o dígito mais significativo e os caracteres saem em ordem correta ao desempilhar.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg">
+      <rect x="300" y="10" width="160" height="40" rx="6" class="svg-box hi"/>
+      <text x="380" y="34" text-anchor="middle" class="svg-label">print_unbr(1234)</text>
+
+      <rect x="300" y="70" width="160" height="40" rx="6" class="svg-box"/>
+      <text x="380" y="94" text-anchor="middle" class="svg-label">print_unbr(123)</text>
+
+      <rect x="300" y="130" width="160" height="40" rx="6" class="svg-box"/>
+      <text x="380" y="154" text-anchor="middle" class="svg-label">print_unbr(12)</text>
+
+      <rect x="300" y="190" width="160" height="40" rx="6" class="svg-box decision"/>
+      <text x="380" y="214" text-anchor="middle" class="svg-label">print_unbr(1) → '1'</text>
+
+      <path class="svg-arrow" d="M380,50 L380,70"/>
+      <path class="svg-arrow" d="M380,110 L380,130"/>
+      <path class="svg-arrow" d="M380,170 L380,190"/>
+
+      <path class="svg-arrow amber" d="M460,208 C560,208 560,150 460,150"/>
+      <text x="560" y="145" text-anchor="middle" class="svg-label dim">escreve '2'</text>
+      <path class="svg-arrow amber" d="M460,148 C620,148 620,90 460,90"/>
+      <text x="620" y="85" text-anchor="middle" class="svg-label dim">escreve '3'</text>
+      <path class="svg-arrow amber" d="M460,88 C680,88 680,30 460,30"/>
+      <text x="680" y="25" text-anchor="middle" class="svg-label dim">escreve '4'</text>
+
+      <text x="380" y="250" text-anchor="middle" class="svg-label dim">saída final, na ordem em que a pilha desempilha: "1" "2" "3" "4"</text>
+    </svg>
+    <div class="cap">O mesmo padrão aparece em <code>ft_print_nbr</code>, <code>ft_print_unsigned</code>, <code>ft_print_hex</code>, <code>ft_print_ptr_hex</code> e <code>print_hex_num</code>.</div>
+  </div>
+</section>
+
+<section class="section" id="functions-mandatory">
+  <h2>11 · Referência de funções — obrigatório</h2>
+
+  <h3>ft_printf.c</h3>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_printf(const char *format, ...)</span><span class="fn-file">ft_printf.c</span></div>
+    <p>Ponto de entrada. Percorre <code>format</code> caractere a caractere; ao encontrar <code>%</code> seguido de outro caractere, delega a <code>ft_formats</code>. Acumula e devolve o total de bytes escritos.</p>
+    <div class="fn-meta"><b>Retorno:</b> total de bytes escritos (como <code>printf</code>).</div>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">static int ft_formats(va_list args, const char format) <span class="tag static">static</span></span><span class="fn-file">ft_printf.c</span></div>
+    <p>Despachante: compara <code>format</code> (o caractere após <code>%</code>) contra cada conversão suportada e chama a função de impressão correspondente, extraindo o argumento certo de <code>args</code> com <code>va_arg</code>.</p>
+    <div class="note">Se o caractere não corresponder a nenhuma conversão conhecida (e não for <code>'\0'</code>), ele é impresso literalmente — diferente da versão bônus.</div>
+  </div>
+
+  <h3>ft_print_utils.c</h3>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_print_char(int c)</span><span class="fn-file">ft_print_utils.c</span></div>
+    <p>Escreve um único caractere via <code>write(1, &amp;c, 1)</code>. Usado por <code>%c</code> e como base das impressões recursivas.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_print_str(char *str)</span><span class="fn-file">ft_print_utils.c</span></div>
+    <p>Imprime a string byte a byte. Se <code>str</code> for <code>NULL</code>, imprime <code>"(null)"</code> (6 bytes), reproduzindo o comportamento comum de implementações de <code>printf</code>.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_print_nbr(int n)</span><span class="fn-file">ft_print_utils.c</span></div>
+    <p>Imprime um <code>int</code> com sinal recursivamente. Converte para <code>unsigned int</code> após negar via <code>long</code>, o que evita overflow no caso de <code>INT_MIN</code>.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_print_unsigned(unsigned int n)</span><span class="fn-file">ft_print_utils.c</span></div>
+    <p>Versão sem sinal da impressão recursiva de dígitos, usada por <code>%u</code>.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_print_percent(void)</span><span class="fn-file">ft_print_utils.c</span></div>
+    <p>Escreve o caractere literal <code>%</code>. Usado por <code>%%</code>.</p>
+  </div>
+
+  <h3>ft_print_hex.c</h3>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_print_hex(unsigned int num, const char format)</span><span class="fn-file">ft_print_hex.c</span></div>
+    <p>Imprime <code>num</code> em hexadecimal, recursivamente. Escolhe a tabela de dígitos minúscula ou maiúscula conforme <code>format</code> seja <code>'x'</code> ou <code>'X'</code>.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">static int ft_print_ptr_hex(unsigned long long num) <span class="tag static">static</span></span><span class="fn-file">ft_print_hex.c</span></div>
+    <p>Auxiliar interno de <code>ft_print_ptr</code>: mesma lógica recursiva, mas trabalhando em <code>unsigned long long</code> e sempre minúsculo.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_print_ptr(unsigned long long ptr)</span><span class="fn-file">ft_print_hex.c</span></div>
+    <p>Implementa <code>%p</code>: <code>"(nil)"</code> se <code>ptr</code> for nulo; caso contrário, prefixo <code>"0x"</code> seguido dos dígitos hexadecimais.</p>
+  </div>
+</section>
+
+<section class="section" id="functions-bonus">
+  <h2>12 · Referência de funções — bônus</h2>
+
+  <div class="callout"><b><code>struct t_flags</code></b> — carregada por valor entre as etapas de parsing e as funções de impressão: <code>minus, zero, dot, precision, width, hash, space, plus</code>.</div>
+
+  <h3>ft_printf_bonus.c</h3>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">t_flags ft_init_flags(void)</span><span class="fn-file">ft_printf_bonus.c</span></div>
+    <p>Retorna uma <code>t_flags</code> zerada — chamada a cada novo <code>%</code> encontrado.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">static int parse_flags(const char *str, int i, t_flags *flags) <span class="tag static">static</span></span><span class="fn-file">ft_printf_bonus.c</span></div>
+    <p>Consome sequencialmente os caracteres <code>- 0 # (espaço) +</code>, marcando os campos correspondentes em <code>flags</code>. Retorna o índice logo após o último caractere de flag consumido.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">static int parse_width_prec(const char *str, int i, t_flags *flags) <span class="tag static">static</span></span><span class="fn-file">ft_printf_bonus.c</span></div>
+    <p>Lê dígitos decimais para <code>width</code>; se encontrar <code>.</code>, ativa <code>dot</code> e lê dígitos adicionais para <code>precision</code>.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">static int ft_formats_bonus(va_list args, const char format, t_flags flags) <span class="tag static">static</span></span><span class="fn-file">ft_printf_bonus.c</span></div>
+    <p>Despachante bônus: mesma ideia da versão obrigatória, mas passando <code>flags</code> adiante para cada função de impressão.</p>
+    <div class="note">Conversão desconhecida → retorna <code>0</code> sem escrever nada (ao contrário da versão obrigatória, que ecoa o caractere).</div>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_printf(const char *format, ...)</span><span class="fn-file">ft_printf_bonus.c</span></div>
+    <p>Mesmo laço principal, mas antes do despacho chama <code>ft_init_flags → parse_flags → parse_width_prec</code>.</p>
+  </div>
+
+  <h3>ft_print_utils_bonus.c</h3>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_putchar_len(int c)</span><span class="fn-file">ft_print_utils_bonus.c</span></div>
+    <p>Equivalente bônus de <code>ft_print_char</code>: escreve 1 byte e retorna o resultado de <code>write</code>.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_pad_width(int width, int len, int has_zero)</span><span class="fn-file">ft_print_utils_bonus.c</span></div>
+    <p>Escreve <code>width - len</code> caracteres de preenchimento — <code>'0'</code> se <code>has_zero</code>, senão <code>' '</code>. É a rotina de padding usada por todas as conversões bônus.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_print_char_bonus(int c, t_flags flags)</span><span class="fn-file">ft_print_utils_bonus.c</span></div>
+    <p>Implementa <code>%c</code> respeitando <code>width</code> e <code>minus</code> (alinhamento). Não usa precisão, zero, sinal ou hash — irrelevantes para caractere único.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">static int ft_putnstr(char *str, int len) <span class="tag static">static</span></span><span class="fn-file">ft_print_utils_bonus.c</span></div>
+    <p>Escreve exatamente <code>len</code> bytes de <code>str</code>, byte a byte.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_print_str_bonus(char *str, t_flags flags)</span><span class="fn-file">ft_print_utils_bonus.c</span></div>
+    <p>Implementa <code>%s</code> com truncamento por precisão (<code>.N</code>) e alinhamento por <code>width</code>/<code>minus</code>.</p>
+    <div class="note">Para <code>str == NULL</code>: normalmente imprime <code>"(null)"</code>, mas se houver precisão explícita menor que 6 (<code>.0</code> a <code>.5</code>), imprime string vazia em vez disso — um efeito colateral da forma como o truncamento é aplicado ao literal <code>"(null)"</code>.</div>
+  </div>
+
+  <h3>ft_print_hex_bonus.c</h3>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">static int get_hex_len(unsigned long long n, t_flags flags) <span class="tag static">static</span></span><span class="fn-file">ft_print_hex_bonus.c</span></div>
+    <p>Calcula quantos dígitos hexadecimais <code>n</code> tem. Retorna <code>0</code> apenas quando <code>n == 0</code> e a precisão foi explicitamente definida como <code>0</code> (regra do <code>printf</code>: <code>%.0x</code> de zero não imprime dígito nenhum).</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">static int get_hex_zeros(unsigned long long n, int len, t_flags flags) <span class="tag static">static</span></span><span class="fn-file">ft_print_hex_bonus.c</span></div>
+    <p>Calcula zeros de preenchimento: prioriza a precisão (<code>precision - len</code>); se não houver precisão, usa a flag <code>0</code> (exceto com <code>minus</code> ou <code>dot</code> presentes).</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">static int print_hex_num(unsigned long long n, int is_upper) <span class="tag static">static</span></span><span class="fn-file">ft_print_hex_bonus.c</span></div>
+    <p>Impressão recursiva dos dígitos hexadecimais, minúscula ou maiúscula.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_print_hex_bonus(unsigned int num, int is_upper, t_flags flags)</span><span class="fn-file">ft_print_hex_bonus.c</span></div>
+    <p>Orquestra <code>%x</code>/<code>%X</code>: espaços de alinhamento, prefixo <code>0x</code>/<code>0X</code> (só se <code>#</code> e valor ≠ 0), zeros, dígitos, e espaços finais se <code>minus</code> — na ordem descrita na seção <a href="#padding-order">09</a>.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_print_ptr_bonus(unsigned long long ptr, t_flags flags)</span><span class="fn-file">ft_print_hex_bonus.c</span></div>
+    <p>Versão bônus de <code>%p</code>, respeitando <code>width</code> e <code>minus</code>. <code>"(nil)"</code> para ponteiro nulo.</p>
+  </div>
+
+  <h3>ft_print_nbr_bonus.c</h3>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">static int get_nbr_len(long n, t_flags flags) <span class="tag static">static</span></span><span class="fn-file">ft_print_nbr_bonus.c</span></div>
+    <p>Número de dígitos decimais de <code>|n|</code>, com a mesma regra especial de precisão <code>0</code> + valor <code>0</code> que <code>get_hex_len</code>.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">static int get_zeros(long n, int len, t_flags flags) <span class="tag static">static</span></span><span class="fn-file">ft_print_nbr_bonus.c</span></div>
+    <p>Zeros de preenchimento, considerando também o espaço ocupado pelo sinal (<code>-</code>, <code>+</code> ou espaço) ao calcular a partir da flag <code>0</code>.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">static int print_sign(long n, t_flags flags) <span class="tag static">static</span></span><span class="fn-file">ft_print_nbr_bonus.c</span></div>
+    <p>Escreve <code>-</code> se negativo; senão <code>+</code> (se <code>plus</code>) ou espaço (se <code>space</code>), nessa ordem de prioridade.</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">static int print_unbr(long n) <span class="tag static">static</span></span><span class="fn-file">ft_print_nbr_bonus.c</span></div>
+    <p>Impressão recursiva dos dígitos de <code>|n|</code> (ver seção <a href="#recursion">10</a>).</p>
+  </div>
+  <div class="fn">
+    <div class="fn-head"><span class="fn-sig">int ft_print_nbr_bonus(long n, t_flags flags)</span><span class="fn-file">ft_print_nbr_bonus.c</span></div>
+    <p>Usada por <code>%d</code>, <code>%i</code> e <code>%u</code>. Monta espaços, sinal, zeros e dígitos na mesma ordem descrita na seção <a href="#padding-order">09</a>.</p>
+  </div>
+</section>
+
+<section class="section" id="limitations">
+  <h2>13 · Limitações e casos-limite conhecidos</h2>
+  <table>
+    <tr><th>Situação</th><th>Comportamento observado</th></tr>
+    <tr><td><code>%</code> no final da string</td><td>Descartado silenciosamente na versão obrigatória (ver seção 04).</td></tr>
+    <tr><td>Conversão desconhecida (bônus)</td><td><code>ft_formats_bonus</code> retorna <code>0</code>; nada é impresso.</td></tr>
+    <tr><td>Conversão desconhecida (obrigatório)</td><td>O caractere é impresso literalmente.</td></tr>
+    <tr><td>Modificadores de tamanho (<code>l</code>, <code>ll</code>, <code>h</code>, <code>z</code>)</td><td>Não suportados — são tratados como texto literal após a conversão ser processada com o caractere seguinte.</td></tr>
+    <tr><td>Largura/precisão dinâmicas (<code>%*d</code>)</td><td>Não suportadas; apenas literais numéricos no formato.</td></tr>
+    <tr><td><code>%s</code> com <code>NULL</code> e precisão <code>0</code>–<code>5</code> (bônus)</td><td>Imprime string vazia em vez de <code>"(null)"</code> truncado (ver função <code>ft_print_str_bonus</code>).</td></tr>
+    <tr><td><code>%u</code> (bônus)</td><td>Argumento lido como <code>unsigned int</code> e implicitamente alargado para <code>long</code> antes de <code>ft_print_nbr_bonus</code> — correto na prática, mas o tipo do parâmetro (<code>long</code>) é compartilhado com <code>%d</code>/<code>%i</code>.</td></tr>
+  </table>
+</section>
+
+<section class="section" id="usage">
+  <h2>14 · Compilação e uso</h2>
+  <pre><span class="c-com"># compilar a versão obrigatória</span>
+make
+
+<span class="c-com"># compilar a versão bônus (substitui o .a anterior)</span>
+make bonus
+
+<span class="c-com"># limpar objetos e o binário final</span>
+make fclean</pre>
+
+  <pre><span class="c-kw">#include</span> <span class="c-str">"ft_printf.h"</span>
+
+<span class="c-kw">int</span> <span class="c-fn">main</span>(<span class="c-kw">void</span>)
+{
+    ft_printf(<span class="c-str">"%d - %s - %#x - %p\n"</span>, 42, <span class="c-str">"42Cursus"</span>, 255, <span class="c-kw">NULL</span>);
+    <span class="c-kw">return</span> (0);
+}</pre>
+  <p>Link com <code>cc main.c libftprintf.a -o a.out</code>.</p>
+</section>
+
+
+
+</main>
+</div>
+
+<script>
+(function(){
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if(!a) return;
+    var id = a.getAttribute('href').slice(1);
+    var target = document.getElementById(id);
+    if(target){
+      e.preventDefault();
+      e.stopPropagation();
+      target.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  }, false);
+})();
+
+(function(){
+  var el = document.getElementById('typedOut');
+  var lines = [
+    {text: 'Hex: 0x0ff | Ptr: 0x7ffe1a2c3d10  | Str: ban\n', cls:''}
+  ];
+  var full = lines[0].text;
+  var i = 0;
+  function tick(){
+    if(i <= full.length){
+      el.innerHTML = full.slice(0,i).replace(/\n/g,'<br>') + '<span class="cursor"></span>';
+      i++;
+      setTimeout(tick, 28);
+    } else {
+      el.innerHTML = full.replace(/\n/g,'<br>') + '<span class="cursor"></span>';
+    }
+  }
+  setTimeout(tick, 500);
+})();
+</script>
+
+</body>
+</html>
