@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   get_next_line_bonus.h                              :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: ifreire <ifreire@student.42sp.org.br>      +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/07/12 18:28:19 by ifreire           #+#    #+#             */
+/*   Updated: 2026/07/12 18:38:59 by ifreire          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #ifndef GET_NEXT_LINE_BONUS_H
 # define GET_NEXT_LINE_BONUS_H
 
@@ -12,9 +24,9 @@
 #  define FD_MAX 1024
 # endif
 
-char    *get_next_line(int fd);
-size_t  ft_strlen(const char *s);
-char    *ft_strchr(const char *s, int c);
-char    *ft_strjoin(char *s1, char *s2);
+char	*get_next_line(int fd);
+size_t	ft_strlen(const char *s);
+char	*ft_strchr(const char *s, int c);
+char	*ft_strjoin(char *s1, char *s2);
 
 #endif
