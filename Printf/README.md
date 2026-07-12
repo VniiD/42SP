@@ -1,4 +1,4 @@
-*Este projeto foi criado como parte do currículo da 42 por \<vde-alme>.*
+*Este projeto foi criado como parte do currículo da 42 por vde-alme.*
 
 ---
 
