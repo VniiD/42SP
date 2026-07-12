@@ -3,23 +3,23 @@
 /*                                                        :::      ::::::::   */
 /*   ft_print_utils.c                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: v <v@student.42.fr>                        +#+  +:+       +#+        */
+/*   By: ifreire <ifreire@student.42sp.org.br>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/03 21:31:41 by v                 #+#    #+#             */
-/*   Updated: 2026/07/03 23:06:27 by v                ###   ########.fr       */
+/*   Updated: 2026/07/11 14:56:28 by ifreire          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_printf.h"
 
-int ft_print_char(int c)
+int	ft_print_char(int c)
 {
 	return (write(1, &c, 1));
 }
 
-int ft_print_str(char *str)
+int	ft_print_str(char *str)
 {
-	int i;
+	int	i;
 
 	i = 0;
 	if (!str)
@@ -32,10 +32,10 @@ int ft_print_str(char *str)
 	return (i);
 }
 
-int ft_print_nbr(int n)
+int	ft_print_nbr(int n)
 {
-	unsigned int    nb;
-	int             count;
+	unsigned int	nb;
+	int				count;
 
 	count = 0;
 	if (n < 0)
@@ -51,9 +51,9 @@ int ft_print_nbr(int n)
 	return (count);
 }
 
-int ft_print_unsigned(unsigned int n)
+int	ft_print_unsigned(unsigned int n)
 {
-	int count;
+	int	count;
 
 	count = 0;
 	if (n > 9)
@@ -62,7 +62,7 @@ int ft_print_unsigned(unsigned int n)
 	return (count);
 }
 
-int ft_print_percent(void)
+int	ft_print_percent(void)
 {
 	return (write(1, "%", 1));
 }
