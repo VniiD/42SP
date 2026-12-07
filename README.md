@@ -14,6 +14,9 @@ Cada projeto está em sua própria pasta e mantém o histórico Git original.
 | [Get_Next_Line](./Get_Next_Line) | Leitura de linhas por descritor de arquivo com suporte a diferentes tamanhos de buffer. |
 | [Python42SP](./Python42SP) | Listas progressivas de programação orientada a objetos em Python. |
 | [A_maze_ing](./A_maze_ing) | Resolução de labirintos com algoritmos de grafos em Python. |
+| [Codexion](./Codexion) | Simulação concorrente em C com POSIX threads e gerenciamento de recursos. |
+| [Fly-in](./Fly-in) | Simulador Python orientado a objetos para roteamento e agendamento de drones. |
+| [Call_Me_Maybe](./Call_Me_Maybe) | Conversão de linguagem natural em chamadas de função estruturadas com decoding restrito. |
 
 ## Histórico
 
